@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Helvetica, sans-serif;
+            font-size: 11px;
+            color: #1e293b;
+        }
+        h1 {
+            color: #1e3a5f;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        .stats {
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        .stats span {
+            margin-right: 30px;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background-color: #1e3a5f;
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+            font-size: 9px;
+        }
+        td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 9px;
+            word-break: break-word;
+        }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .placed {
+            color: #059669;
+            font-weight: bold;
+        }
+        .not-placed { color: #94a3b8; }
+        .footer {
+            margin-top: 20px;
+            font-size: 9px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        /* Column widths */
+        .col-no    { width: 4%; }
+        .col-name  { width: 15%; }
+        .col-roll  { width: 10%; }
+        .col-branch{ width: 14%; }
+        .col-year  { width: 6%; }
+        .col-cgpa  { width: 7%; }
+        .col-email { width: 30%; }
+        .col-status{ width: 9%; }
+    </style>
+</head>
+<body>
+    <h1>🎓 PlacementHub — Student Report</h1>
+    <p class="subtitle">Generated on {% now "d M Y, h:i A" %}</p>
+
+    <div class="stats">
+        <span>Total Students: {{ total }}</span>
+        <span>Placed: {{ placed }}</span>
+        <span>Not Placed: {{ total|add:"-"|add:placed }}</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="col-no">#</th>
+                <th class="col-name">Name</th>
+                <th class="col-roll">Roll No</th>
+                <th class="col-branch">Branch</th>
+                <th class="col-year">Year</th>
+                <th class="col-cgpa">CGPA</th>
+                <th class="col-email">Email</th>
+                <th class="col-status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ student.user.get_full_name|default:student.user.username }}</td>
+                <td>{{ student.roll_number }}</td>
+                <td>{{ student.branch }}</td>
+                <td>{{ student.year }}</td>
+                <td>{{ student.cgpa }}</td>
+                <td>{{ student.user.email }}</td>
+                <td class="{% if student.is_placed %}placed{% else %}not-placed{% endif %}">
+                    {% if student.is_placed %}Placed{% else %}Not Placed{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="footer">
+        PlacementHub — Campus Placement & Recruitment Portal
+    </p>
+</body>
+</html>

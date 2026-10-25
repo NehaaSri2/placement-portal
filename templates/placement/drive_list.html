@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Job Drives — PlacementHub{% endblock %}
+{% block drive_active %}bg-white/15 text-white{% endblock %}
+{% block page_title %}Job Drives{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl">All Job Drives</h3>
+    {% if user.is_superuser %}
+<a href="/drives/add/"
+    class="bg-[#1e3a5f] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+    + Add Drive
+</a>
+{% endif %}
+</div>
+
+<!-- Search + Filter -->
+<form method="get" class="mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+
+        <!-- Search -->
+        <div class="md:col-span-2">
+            <input type="text" name="q" value="{{ query }}"
+                placeholder="Search company, role, status..."
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+            <select name="status"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Status</option>
+                <option value="upcoming" {% if status_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="ongoing" {% if status_filter == 'ongoing' %}selected{% endif %}>Ongoing</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+
+        <!-- Company Filter -->
+        <div>
+            <select name="company"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Companies</option>
+                {% for company in companies %}
+                <option value="{{ company.id }}"
+                    {% if company.id|stringformat:"s" == company_filter %}selected{% endif %}>
+                    {{ company.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Min Package Filter -->
+        <div>
+            <select name="package"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">Min Package</option>
+                <option value="3" {% if package_filter == '3' %}selected{% endif %}>3+ LPA</option>
+                <option value="5" {% if package_filter == '5' %}selected{% endif %}>5+ LPA</option>
+                <option value="8" {% if package_filter == '8' %}selected{% endif %}>8+ LPA</option>
+                <option value="10" {% if package_filter == '10' %}selected{% endif %}>10+ LPA</option>
+            </select>
+        </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex gap-3 mt-3">
+        <button type="submit"
+            class="bg-[#1e3a5f] text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+            🔍 Search & Filter
+        </button>
+        {% if query or status_filter or company_filter or package_filter %}
+        <a href="/drives/"
+            class="bg-slate-100 text-slate-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200 transition">
+            ✕ Clear All
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if query or status_filter or company_filter or package_filter %}
+<p class="text-sm text-slate-500 mb-4">
+    Showing <span class="font-semibold text-[#1e3a5f]">{{ drives|length }}</span> result(s)
+</p>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">#</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Company</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Role</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Package</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Drive Date</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Status</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+            {% for drive in drives %}
+            <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4 text-slate-400">{{ forloop.counter }}</td>
+                <td class="px-6 py-4 font-semibold text-slate-700">
+                    {{ drive.company.name }}
+                </td>
+                <td class="px-6 py-4 text-slate-500">{{ drive.title }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ drive.package }} LPA</td>
+                <td class="px-6 py-4 text-slate-500">{{ drive.drive_date }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if drive.status == 'ongoing' %}bg-green-100 text-green-700
+                        {% elif drive.status == 'upcoming' %}bg-blue-100 text-blue-700
+                        {% else %}bg-slate-100 text-slate-600{% endif %}">
+                        {{ drive.status|capfirst }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+    {% if user.is_superuser %}
+    <div class="flex gap-2">
+        <a href="/applications/rankings/{{ drive.pk }}/"
+            class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-purple-200 transition">
+            🤖 AI Rankings
+        </a>
+        <a href="/drives/edit/{{ drive.pk }}/"
+            class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-200 transition">
+            ✏️ Edit
+        </a>
+        <a href="/drives/delete/{{ drive.pk }}/"
+            class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-red-200 transition">
+            🗑️ Delete
+        </a>
+    </div>
+    {% else %}
+    <span class="text-slate-400 text-xs">View only</span>
+    {% endif %}
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="px-6 py-10 text-center text-slate-400">
+                    {% if query or status_filter or company_filter or package_filter %}
+                        No drives match your search/filter.
+                        <a href="/drives/" class="text-blue-600 hover:underline ml-1">
+                            Clear all
+                        </a>
+                    {% else %}
+                        No drives added yet.
+                        <a href="/drives/add/" class="text-blue-600 hover:underline ml-1">
+                            Add one now
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+<!-- Pagination -->
+    {% include 'placement/pagination.html' %}
+
+{% endblock %}

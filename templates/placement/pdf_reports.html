@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Helvetica, sans-serif; font-size: 11px; color: #1e293b; }
+        h1 { color: #1e3a5f; font-size: 20px; margin-bottom: 5px; }
+        h2 { color: #1e3a5f; font-size: 14px; margin-top: 25px; margin-bottom: 10px; }
+        .subtitle { color: #64748b; font-size: 12px; margin-bottom: 20px; }
+        .summary { background-color: #f1f5f9; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .summary span { margin-right: 25px; font-weight: bold; color: #1e3a5f; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th { background-color: #1e3a5f; color: white; padding: 8px; text-align: left; font-size: 10px; }
+        td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 10px; }
+        .footer { margin-top: 20px; font-size: 9px; color: #94a3b8; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>📊 PlacementHub — Placement Report</h1>
+    <p class="subtitle">Generated on {% now "d M Y, h:i A" %}</p>
+
+    <div class="summary">
+        <span>Total Students: {{ total_students }}</span>
+        <span>Placed: {{ total_placed }}</span>
+        <span>Placement %: {{ placement_percentage }}%</span>
+    </div>
+
+    <h2>Branch Wise Report</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Branch</th>
+                <th>Total Students</th>
+                <th>Placed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for branch in branch_report %}
+            <tr>
+                <td>{{ branch.name }}</td>
+                <td>{{ branch.total }}</td>
+                <td>{{ branch.placed }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Company Wise Report</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Total Drives</th>
+                <th>Selected</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for company in company_report %}
+            <tr>
+                <td>{{ company.name }}</td>
+                <td>{{ company.total_drives }}</td>
+                <td>{{ company.total_selected }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="footer">PlacementHub — Campus Placement & Recruitment Portal</p>
+</body>
+</html>

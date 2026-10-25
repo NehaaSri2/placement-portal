@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — PlacementHub{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl">
+        🔔 Notifications
+        {% if unread_count > 0 %}
+        <span class="ml-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+            {{ unread_count }} unread
+        </span>
+        {% endif %}
+    </h3>
+    {% if unread_count > 0 %}
+    <a href="/notifications/mark-all-read/"
+        class="bg-slate-100 text-slate-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200 transition">
+        ✅ Mark All Read
+    </a>
+    {% endif %}
+</div>
+
+{% if user.is_superuser %}
+<div class="mb-4">
+    <a href="/notifications/send/"
+        class="bg-[#1e3a5f] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+        📢 Send Announcement
+    </a>
+</div>
+{% endif %}
+
+<div class="space-y-3">
+    {% for notif in notifs %}
+    <div class="bg-white rounded-2xl shadow-sm border p-5 flex items-start justify-between gap-4
+        {% if not notif.is_read %}border-blue-200 bg-blue-50{% else %}border-slate-100{% endif %}">
+
+        <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class="text-2xl mt-1">
+                {% if notif.notif_type == "success" %}🎉
+                {% elif notif.notif_type == "warning" %}⚠️
+                {% elif notif.notif_type == "error" %}❌
+                {% else %}ℹ️{% endif %}
+            </div>
+
+            <!-- Content -->
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <p class="font-semibold text-slate-700">
+                        {{ notif.title }}
+                    </p>
+                    {% if not notif.is_read %}
+                    <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-medium">
+                        New
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-slate-500 text-sm">
+                    {{ notif.message }}
+                </p>
+                <p class="text-slate-300 text-xs mt-2">
+                    {{ notif.created_at|date:"d M Y, h:i A" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Mark Read -->
+        {% if not notif.is_read %}
+        <a href="/notifications/mark-read/{{ notif.pk }}/"
+            class="text-blue-600 text-xs hover:underline whitespace-nowrap mt-1">
+            Mark read
+        </a>
+        {% else %}
+        <span class="text-slate-300 text-xs whitespace-nowrap mt-1">
+            ✓ Read
+        </span>
+        {% endif %}
+
+    </div>
+    {% empty %}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center">
+        <p class="text-4xl mb-3">🔔</p>
+        <p class="text-slate-500">No notifications yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

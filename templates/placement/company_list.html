@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Companies — PlacementHub{% endblock %}
+{% block comp_active %}bg-white/15 text-white{% endblock %}
+{% block page_title %}Companies{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl">All Companies</h3>
+    {% if user.is_superuser %}
+    <a href="/companies/add/"
+        class="bg-[#1e3a5f] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+        + Add Company
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search + Filter -->
+<form method="get" class="mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+
+        <!-- Search -->
+        <div class="md:col-span-2">
+            <input type="text" name="q" value="{{ query }}"
+                placeholder="Search by name, domain or HR name..."
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        </div>
+
+        <!-- Domain Filter -->
+        <div>
+            <select name="domain"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Domains</option>
+                {% for domain in all_domains %}
+                <option value="{{ domain }}"
+                    {% if domain_filter == domain %}selected{% endif %}>
+                    {{ domain }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Button -->
+        <div class="flex gap-2">
+            <button type="submit"
+                class="flex-1 bg-[#1e3a5f] text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+                🔍 Filter
+            </button>
+            {% if query or domain_filter %}
+            <a href="/companies/"
+                class="flex-1 text-center bg-slate-100 text-slate-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200 transition">
+                ✕ Clear
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+</form>
+
+{% if query or domain_filter %}
+<p class="text-sm text-slate-500 mb-4">
+    Showing <span class="font-semibold text-[#1e3a5f]">{{ companies|length }}</span> result(s)
+</p>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">#</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Company</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Domain</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">HR Name</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">HR Email</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+            {% for company in companies %}
+            <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4 text-slate-400">{{ forloop.counter }}</td>
+                <td class="px-6 py-4 font-semibold text-slate-700">{{ company.name }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ company.domain }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ company.hr_name }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ company.hr_email }}</td>
+                <td class="px-6 py-4">
+    {% if user.is_superuser %}
+    <div class="flex gap-2">
+        <a href="/companies/edit/{{ company.pk }}/"
+            class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-200 transition">
+            ✏️ Edit
+        </a>
+        <a href="/companies/delete/{{ company.pk }}/"
+            class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-red-200 transition">
+            🗑️ Delete
+        </a>
+    </div>
+    {% else %}
+    <span class="text-slate-400 text-xs">View only</span>
+    {% endif %}
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="px-6 py-10 text-center text-slate-400">
+                    {% if query or domain_filter %}
+                        No companies match your search/filter.
+                        <a href="/companies/" class="text-blue-600 hover:underline ml-1">Clear all</a>
+                    {% else %}
+                        No companies added yet.
+                        <a href="/companies/add/" class="text-blue-600 hover:underline ml-1">Add one now</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+<!-- Pagination -->
+    {% include 'placement/pagination.html' %}
+
+{% endblock %}

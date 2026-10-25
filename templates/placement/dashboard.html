@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — PlacementHub{% endblock %}
+{% block dash_active %}bg-white/15 text-white{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stat Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+
+    <div class="bg-gradient-to-br from-[#1e3a5f] to-blue-600 text-white rounded-2xl p-6">
+        <p class="text-white/60 text-sm mb-1">Total Students</p>
+        <p class="text-4xl font-bold">{{ total_students }}</p>
+        <p class="text-white/50 text-xs mt-2">👥 Registered</p>
+    </div>
+
+    <div class="bg-gradient-to-br from-emerald-700 to-emerald-500 text-white rounded-2xl p-6">
+        <p class="text-white/60 text-sm mb-1">Companies</p>
+        <p class="text-4xl font-bold">{{ total_companies }}</p>
+        <p class="text-white/50 text-xs mt-2">🏢 Registered</p>
+    </div>
+
+    <div class="bg-gradient-to-br from-amber-700 to-amber-500 text-white rounded-2xl p-6">
+        <p class="text-white/60 text-sm mb-1">Active Drives</p>
+        <p class="text-4xl font-bold">{{ active_drives }}</p>
+        <p class="text-white/50 text-xs mt-2">💼 Ongoing</p>
+    </div>
+
+    <div class="bg-gradient-to-br from-violet-700 to-violet-500 text-white rounded-2xl p-6">
+        <p class="text-white/60 text-sm mb-1">Placed Students</p>
+        <p class="text-4xl font-bold">{{ placed_students }}</p>
+        <p class="text-white/50 text-xs mt-2">🏆 Selected</p>
+    </div>
+
+</div>
+
+<!-- Tables Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Upcoming Drives -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <h3 class="text-[#1e3a5f] font-bold text-lg mb-4">
+            💼 Upcoming Drives
+        </h3>
+        {% if upcoming_drives %}
+        <div class="space-y-3">
+            {% for drive in upcoming_drives %}
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                <div>
+                    <p class="font-semibold text-slate-700 text-sm">
+                        {{ drive.company.name }}
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        {{ drive.title }} • {{ drive.drive_date }}
+                    </p>
+                </div>
+                <span class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
+                    {{ drive.package }} LPA
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-slate-400 text-sm">No upcoming drives.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <h3 class="text-[#1e3a5f] font-bold text-lg mb-4">
+            📄 Recent Applications
+        </h3>
+        {% if recent_applications %}
+        <div class="space-y-3">
+            {% for app in recent_applications %}
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                <div>
+                    <p class="font-semibold text-slate-700 text-sm">
+                        {{ app.student }}
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        {{ app.job_drive.company.name }}
+                    </p>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full font-medium
+                    {% if app.status == 'selected' %}bg-green-100 text-green-700
+                    {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+                    {% elif app.status == 'shortlisted' %}bg-yellow-100 text-yellow-700
+                    {% else %}bg-blue-100 text-blue-700{% endif %}">
+                    {{ app.status|capfirst }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-slate-400 text-sm">No applications yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Welcome Card -->
+<div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mt-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl mb-2">
+        👋 Welcome, {{ user.get_full_name|default:user.username }}!
+    </h3>
+    <p class="text-slate-500">
+        Your placement portal is live. Keep building!
+    </p>
+    <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400">Module 1</p>
+            <p class="font-semibold text-green-600">✅ Done</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400">Module 2</p>
+            <p class="font-semibold text-green-600">✅ Done</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400">Module 3</p>
+            <p class="font-semibold text-green-600">✅ Done</p>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400">Module 4</p>
+            <p class="font-semibold text-amber-600">⏳ Next</p>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+    <!-- Pie Chart -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <h4 class="font-bold text-[#1e3a5f] text-lg mb-4">
+            🎯 Placement Status
+        </h4>
+        <canvas id="placementPieChart" height="220"></canvas>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <h4 class="font-bold text-[#1e3a5f] text-lg mb-4">
+            🎓 Branch Wise Placements
+        </h4>
+        <canvas id="branchBarChart" height="220"></canvas>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Pie Chart — Placed vs Not Placed
+    const pieCtx = document.getElementById('placementPieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Placed', 'Not Placed'],
+            datasets: [{
+                data: [{{ placed_students }}, {{ not_placed_students }}],
+                backgroundColor: ['#059669', '#cbd5e1'],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15, font: { size: 12 } }
+                }
+            }
+        }
+    });
+
+    // Bar Chart — Branch wise
+    const barCtx = document.getElementById('branchBarChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ branch_labels|safe }},
+            datasets: [{
+                label: 'Placed Students',
+                data: {{ branch_values|safe }},
+                backgroundColor: '#1e3a5f',
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+</script>
+{% endblock %}

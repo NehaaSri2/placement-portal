@@ -1,0 +1,61 @@
+<!-- Reusable pagination component -->
+{% if page_obj.has_other_pages %}
+<div class="flex items-center justify-between mt-6">
+
+    <!-- Result count -->
+    <p class="text-sm text-slate-500">
+        Showing
+        <span class="font-semibold text-[#1e3a5f]">
+            {{ page_obj.start_index }}–{{ page_obj.end_index }}
+        </span>
+        of
+        <span class="font-semibold text-[#1e3a5f]">
+            {{ total_count }}
+        </span>
+        results
+    </p>
+
+    <!-- Page numbers -->
+    <div class="flex items-center gap-1">
+
+        <!-- Previous -->
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}{% if placed_filter %}&placed={{ placed_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}{% if package_filter %}&package={{ package_filter }}{% endif %}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if drive_filter %}&drive={{ drive_filter }}{% endif %}"
+            class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+            ← Prev
+        </a>
+        {% else %}
+        <span class="px-3 py-2 rounded-lg text-sm text-slate-300">
+            ← Prev
+        </span>
+        {% endif %}
+
+        <!-- Page numbers -->
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <span class="px-3 py-2 rounded-lg text-sm font-semibold bg-[#1e3a5f] text-white">
+                {{ num }}
+            </span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}{% if placed_filter %}&placed={{ placed_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}{% if package_filter %}&package={{ package_filter }}{% endif %}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if drive_filter %}&drive={{ drive_filter }}{% endif %}"
+                class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+                {{ num }}
+            </a>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Next -->
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}{% if year_filter %}&year={{ year_filter }}{% endif %}{% if placed_filter %}&placed={{ placed_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}{% if package_filter %}&package={{ package_filter }}{% endif %}{% if domain_filter %}&domain={{ domain_filter }}{% endif %}{% if drive_filter %}&drive={{ drive_filter }}{% endif %}"
+            class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">
+            Next →
+        </a>
+        {% else %}
+        <span class="px-3 py-2 rounded-lg text-sm text-slate-300">
+            Next →
+        </span>
+        {% endif %}
+
+    </div>
+</div>
+{% endif %}

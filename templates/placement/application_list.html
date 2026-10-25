@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Applications — PlacementHub{% endblock %}
+{% block app_active %}bg-white/15 text-white{% endblock %}
+{% block page_title %}Applications{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl">All Applications</h3>
+    <div class="flex gap-3">
+        {% if user.is_superuser or user.is_staff %}
+        <a href="/applications/export-excel/"
+            class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition">
+            📊 Export Excel
+        </a>
+        <a href="/applications/add/"
+            class="bg-[#1e3a5f] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+            + Add Application
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search + Filter -->
+<form method="get" class="mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+
+        <!-- Search -->
+        <div class="md:col-span-2">
+            <input type="text" name="q" value="{{ query }}"
+                placeholder="Search student, roll no, company..."
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+            <select name="status"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Status</option>
+                <option value="applied" {% if status_filter == 'applied' %}selected{% endif %}>Applied</option>
+                <option value="shortlisted" {% if status_filter == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                <option value="selected" {% if status_filter == 'selected' %}selected{% endif %}>Selected</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+
+        <!-- Drive Filter -->
+        <div>
+            <select name="drive"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Drives</option>
+                {% for drive in drives %}
+                <option value="{{ drive.id }}"
+                    {% if drive.id|stringformat:"s" == drive_filter %}selected{% endif %}>
+                    {{ drive.company.name }} — {{ drive.title }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex gap-3 mt-3">
+        <button type="submit"
+            class="bg-[#1e3a5f] text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+            🔍 Search & Filter
+        </button>
+        {% if query or status_filter or drive_filter %}
+        <a href="/applications/"
+            class="bg-slate-100 text-slate-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200 transition">
+            ✕ Clear All
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if query or status_filter or drive_filter %}
+<p class="text-sm text-slate-500 mb-4">
+    Showing <span class="font-semibold text-[#1e3a5f]">{{ applications|length }}</span> result(s)
+</p>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">#</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Student</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Company</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Role</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Applied On</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">AI Score</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Status</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+            {% for app in applications %}
+            <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4 text-slate-400">{{ forloop.counter }}</td>
+                <td class="px-6 py-4 font-semibold text-slate-700">
+                    {{ app.student.user.get_full_name|default:app.student.user.username }}
+                    <p class="text-xs text-slate-400">{{ app.student.roll_number }}</p>
+                </td>
+                <td class="px-6 py-4 text-slate-500">{{ app.job_drive.company.name }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ app.job_drive.title }}</td>
+                <td class="px-6 py-4 text-slate-400 text-xs">
+                    {{ app.applied_at|date:"d M Y" }}
+                </td>
+                <td class="px-6 py-4">
+                    {% if app.ai_score %}
+                    <span class="font-bold
+                        {% if app.ai_score >= 70 %}text-green-600
+                        {% elif app.ai_score >= 40 %}text-amber-600
+                        {% else %}text-red-600{% endif %}">
+                        {{ app.ai_score }}%
+                    </span>
+                    {% else %}
+                    <span class="text-slate-300 text-xs">Not scored</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if app.status == 'selected' %}bg-green-100 text-green-700
+                        {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+                        {% elif app.status == 'shortlisted' %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-blue-100 text-blue-700{% endif %}">
+                        {{ app.status|capfirst }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+    {% if user.is_superuser or user.is_staff %}
+    <div class="flex gap-2">
+        {% if app.student.resume %}
+        <a href="/applications/{{ app.pk }}/screen-resume/"
+            class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-purple-200 transition">
+            🤖 Screen
+        </a>
+        {% endif %}
+        <a href="/applications/edit/{{ app.pk }}/"
+            class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-200 transition">
+            ✏️ Edit
+        </a>
+        <a href="/applications/delete/{{ app.pk }}/"
+            class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-red-200 transition">
+            🗑️ Delete
+        </a>
+    </div>
+    {% else %}
+    <span class="text-slate-400 text-xs">View only</span>
+    {% endif %}
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="px-6 py-10 text-center text-slate-400">
+                    {% if query or status_filter or drive_filter %}
+                        No applications match your search/filter.
+                        <a href="/applications/" class="text-blue-600 hover:underline ml-1">Clear all</a>
+                    {% else %}
+                        No applications yet.
+                        <a href="/applications/add/" class="text-blue-600 hover:underline ml-1">Add one now</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+<!-- Pagination -->
+    {% include 'placement/pagination.html' %}
+
+{% endblock %}

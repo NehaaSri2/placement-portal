@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Students — PlacementHub{% endblock %}
+{% block stud_active %}bg-white/15 text-white{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h3 class="text-[#1e3a5f] font-bold text-xl">All Students</h3>
+    <div class="flex gap-3">
+        {% if user.is_superuser %}
+        <a href="/students/export-excel/"
+            class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition">
+            📊 Export Excel
+        </a>
+        <a href="/students/export-pdf/"
+    class="bg-red-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-red-700 transition">
+    📄 Export PDF
+</a>
+        <a href="/students/add/"
+            class="bg-[#1e3a5f] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+            + Add Student
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search + Filter -->
+<form method="get" class="mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+
+        <!-- Search -->
+        <div class="md:col-span-2">
+            <input type="text" name="q" value="{{ query }}"
+                placeholder="Search name, roll no, branch..."
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+        </div>
+
+        <!-- Branch Filter -->
+        <div>
+            <select name="branch"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Branches</option>
+                {% for branch in branches %}
+                <option value="{{ branch.id }}"
+                    {% if branch.id|stringformat:"s" == branch_filter %}selected{% endif %}>
+                    {{ branch.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Year Filter -->
+        <div>
+            <select name="year"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Years</option>
+                <option value="1" {% if year_filter == "1" %}selected{% endif %}>1st Year</option>
+                <option value="2" {% if year_filter == "2" %}selected{% endif %}>2nd Year</option>
+                <option value="3" {% if year_filter == "3" %}selected{% endif %}>3rd Year</option>
+                <option value="4" {% if year_filter == "4" %}selected{% endif %}>4th Year</option>
+            </select>
+        </div>
+
+        <!-- Placed Filter -->
+        <div>
+            <select name="placed"
+                class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <option value="">All Status</option>
+                <option value="1" {% if placed_filter == "1" %}selected{% endif %}>Placed</option>
+                <option value="0" {% if placed_filter == "0" %}selected{% endif %}>Not Placed</option>
+            </select>
+        </div>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex gap-3 mt-3">
+        <button type="submit"
+            class="bg-[#1e3a5f] text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+            🔍 Search & Filter
+        </button>
+        {% if query or branch_filter or year_filter or placed_filter %}
+        <a href="/students/"
+            class="bg-slate-100 text-slate-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200 transition">
+            ✕ Clear All
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if query or branch_filter or year_filter or placed_filter %}
+<p class="text-sm text-slate-500 mb-4">
+    Showing <span class="font-semibold text-[#1e3a5f]">{{ students|length }}</span> result(s)
+</p>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">#</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Name</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Roll No</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Branch</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Year</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">CGPA</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Status</th>
+                <th class="text-left px-6 py-4 text-slate-500 font-semibold">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-50">
+            {% for student in students %}
+            <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4 text-slate-400">{{ forloop.counter }}</td>
+                <td class="px-6 py-4 font-semibold text-slate-700">
+                    {{ student.user.get_full_name|default:student.user.username }}
+                </td>
+                <td class="px-6 py-4 text-slate-500">{{ student.roll_number }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ student.branch }}</td>
+                <td class="px-6 py-4 text-slate-500">Year {{ student.year }}</td>
+                <td class="px-6 py-4 text-slate-500">{{ student.cgpa }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if student.is_placed %}bg-green-100 text-green-700
+                        {% else %}bg-slate-100 text-slate-600{% endif %}">
+                        {% if student.is_placed %}Placed{% else %}Not Placed{% endif %}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+    <div class="flex gap-2">
+        <a href="/students/{{ student.pk }}/detail/"
+            class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-200 transition">
+            👁️ View
+        </a>
+        {% if user.is_superuser %}
+        <a href="/students/edit/{{ student.pk }}/"
+            class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber-200 transition">
+            ✏️ Edit
+        </a>
+        <a href="/students/delete/{{ student.pk }}/"
+            class="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-red-200 transition">
+            🗑️ Delete
+        </a>
+        {% endif %}
+    </div>
+</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="px-6 py-10 text-center text-slate-400">
+                    {% if query or branch_filter or year_filter or placed_filter %}
+                        No students match your search/filter.
+                        <a href="/students/" class="text-blue-600 hover:underline ml-1">Clear all</a>
+                    {% else %}
+                        No students added yet.
+                        <a href="/students/add/" class="text-blue-600 hover:underline ml-1">Add one now</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% include 'placement/pagination.html' %}
+
+{% endblock %}
