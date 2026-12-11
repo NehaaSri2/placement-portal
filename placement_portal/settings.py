@@ -32,6 +32,9 @@ ALLOWED_HOSTS = [
     "placement-portal-production-f96bedaf.up.railway.app"
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://placement-portal-production-f96bedaf.up.railway.app"
+]
 
 # Application definition
 
